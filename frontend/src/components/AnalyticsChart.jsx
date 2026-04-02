@@ -48,34 +48,34 @@ export default function AnalyticsChart({ refreshTrigger }) {
   }, [logs]);
 
   if (loading) {
-    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-900/30 rounded-xl border border-slate-800">Initializing vectors...</div>;
+    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-100/30 rounded-xl border border-slate-200">Initializing vectors...</div>;
   }
 
   if (chartData.uniqueUrls.length === 0) {
-    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-900/30 rounded-xl border border-dashed border-slate-700">Awaiting telemetry data...</div>;
+    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-100/30 rounded-xl border border-dashed border-slate-300">Awaiting telemetry data...</div>;
   }
 
   return (
     <div className="space-y-4">
-      <div className="text-sm text-slate-400 mb-2 font-medium">
+      <div className="text-sm text-slate-600 mb-2 font-medium">
         Latency topology correlating execution timing overhead. <span className="text-red-400 font-semibold drop-shadow-[0_0_5px_rgba(248,113,113,0.8)]">1000ms Red Barrier</span> isolates slow payloads.
       </div>
-      <div className="h-80 w-full bg-slate-950 p-4 border border-slate-700/60 rounded-xl shadow-inner relative">
+      <div className="h-80 w-full bg-slate-50 p-4 border border-slate-300/60 rounded-xl shadow-inner relative">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData.data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.6} />
-            <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#94a3b8' }} stroke="#475569" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.6} />
+            <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} stroke="#94a3b8" />
             <YAxis 
-               tick={{ fontSize: 12, fill: '#94a3b8' }} 
-               stroke="#475569"
+               tick={{ fontSize: 12, fill: '#64748b' }} 
+               stroke="#94a3b8"
             />
             <Tooltip 
-              contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px', color: '#f8fafc', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)' }}
+              contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
               itemStyle={{ fontWeight: 600 }}
               labelFormatter={(label, payload) => payload?.[0]?.payload?.timeLabel || label}
               formatter={(value) => [`${value} ms`, 'Time']}
             />
-            <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '15px', color: '#e2e8f0' }} />
+            <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '15px', color: '#334155' }} />
             
             <ReferenceLine y={chartData.slowThreshold} stroke="#f87171" strokeDasharray="4 4" strokeWidth={2} />
 
@@ -87,7 +87,7 @@ export default function AnalyticsChart({ refreshTrigger }) {
                 name={url}
                 stroke={COLORS[index % COLORS.length]} 
                 strokeWidth={3}
-                dot={{ r: 4, strokeWidth: 2, fill: '#0f172a' }}
+                dot={{ r: 4, strokeWidth: 2, fill: '#ffffff' }}
                 activeDot={{ r: 7, strokeWidth: 0 }}
                 connectNulls={true} 
               />

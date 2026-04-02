@@ -47,7 +47,7 @@ export default function APIForm({ setResponse, setLoading, onSuccess }) {
       
       <div className="flex flex-col sm:flex-row gap-5">
         <div className="sm:w-32 flex-shrink-0">
-          <label className="block text-sm font-semibold text-slate-300 mb-1.5">Method</label>
+          <label className="block text-sm font-semibold text-slate-700 mb-1.5">Method</label>
           <select 
             value={method} 
             onChange={(e) => setMethod(e.target.value)}
@@ -62,7 +62,7 @@ export default function APIForm({ setResponse, setLoading, onSuccess }) {
         </div>
         
         <div className="flex-1 group">
-          <label className="block text-sm font-semibold text-slate-300 mb-1.5 transition-colors group-focus-within:text-blue-400">Endpoint URL</label>
+          <label className="block text-sm font-semibold text-slate-700 mb-1.5 transition-colors group-focus-within:text-violet-400">Endpoint URL</label>
           <input 
             type="url" 
             placeholder="https://api.example.com/v1/users" 
@@ -75,16 +75,16 @@ export default function APIForm({ setResponse, setLoading, onSuccess }) {
       </div>
 
       <div className="group">
-        <label className="block text-sm font-semibold text-slate-300 mb-1.5 flex justify-between items-center transition-colors group-focus-within:text-blue-400">
+        <label className="block text-sm font-semibold text-slate-700 mb-1.5 flex justify-between items-center transition-colors group-focus-within:text-violet-400">
           <span>JSON Body</span>
-          <span className="text-xs font-normal text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">Optional</span>
+          <span className="text-xs font-normal text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">Optional</span>
         </label>
         <textarea 
           rows={5} 
           placeholder='{&#10;  "key": "value"&#10;}'
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="input-field font-mono text-sm leading-relaxed"
+          className="input-field font-mono text-sm leading-relaxed bg-slate-950 text-emerald-400 border-slate-800 placeholder:text-slate-600 focus:ring-emerald-500 focus:border-emerald-500"
         />
       </div>
 

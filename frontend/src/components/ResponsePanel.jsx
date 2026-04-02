@@ -4,9 +4,9 @@ import { cn } from '../utils';
 export default function ResponsePanel({ response, loading }) {
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-slate-400 h-full min-h-[350px] bg-slate-900/40 rounded-xl border border-slate-700/50">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-r-2 border-indigo-500 mb-5 relative">
-          <div className="absolute inset-0 rounded-full blur-md bg-indigo-500/30"></div>
+      <div className="flex flex-col items-center justify-center py-12 text-slate-600 h-full min-h-[350px] bg-slate-100/40 rounded-xl border border-slate-300/50">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-r-2 border-violet-500 mb-5 relative">
+          <div className="absolute inset-0 rounded-full blur-md bg-violet-500/30"></div>
         </div>
         <p className="font-medium animate-pulse">Establishing connection...</p>
       </div>
@@ -15,9 +15,9 @@ export default function ResponsePanel({ response, loading }) {
 
   if (!response) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-slate-500 bg-slate-900/20 rounded-xl border border-dashed border-slate-700 h-full min-h-[350px] transition-all hover:border-slate-500">
-        <TerminalSquare className="w-12 h-12 mb-4 text-slate-600" strokeWidth={1} />
-        <p className="font-medium text-slate-400">Awaiting your command infrastructure</p>
+      <div className="flex flex-col items-center justify-center py-12 text-slate-500 bg-slate-100/20 rounded-xl border border-dashed border-slate-300 h-full min-h-[350px] transition-all hover:border-slate-500">
+        <TerminalSquare className="w-12 h-12 mb-4 text-slate-400" strokeWidth={1} />
+        <p className="font-medium text-slate-600">Awaiting your command infrastructure</p>
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function ResponsePanel({ response, loading }) {
         
         <div className={cn(
           "px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm transition-colors",
-          isSlow ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse" : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
+          isSlow ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse" : "bg-violet-500/10 text-violet-400 border border-violet-500/20"
         )}>
           <Clock className="w-4 h-4" />
           {responseTime}ms
@@ -60,8 +60,8 @@ export default function ResponsePanel({ response, loading }) {
       </div>
 
       <div className="flex-1 overflow-hidden flex flex-col mt-3 relative group">
-        <div className="absolute inset-0 bg-slate-950 blur-sm -z-10 rounded-xl transition-opacity group-hover:opacity-80"></div>
-        <div className="bg-slate-950/80 border border-slate-700/80 rounded-xl shadow-inner flex-1 overflow-auto p-5 custom-scrollbar">
+        <div className="absolute inset-0 bg-black blur-sm -z-10 rounded-xl transition-opacity group-hover:opacity-80"></div>
+        <div className="bg-slate-950 border border-slate-800 rounded-xl shadow-inner flex-1 overflow-auto p-5 custom-scrollbar">
           <pre className="text-sm font-mono text-emerald-400/90 whitespace-pre-wrap break-all">
             {responseData ? JSON.stringify(responseData, null, 2) : '// Null Object Reference'}
           </pre>

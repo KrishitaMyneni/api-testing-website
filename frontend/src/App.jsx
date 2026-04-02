@@ -12,17 +12,17 @@ function App() {
   return (
     <div className="min-h-screen p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
       <header className="mb-10 text-center pt-4">
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-100">
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-900">
           Advanced API Testing
         </h1>
-        <p className="mt-3 text-slate-400 max-w-2xl mx-auto">
+        <p className="mt-3 text-slate-600 max-w-2xl mx-auto">
           Send requests, monitor payload latency, and visualize performance trends.
         </p>
       </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <section className="glass-panel p-6">
-          <h2 className="text-lg font-semibold mb-5 text-slate-100 flex items-center gap-2">
+          <h2 className="text-lg font-semibold mb-5 text-slate-900 flex items-center gap-2">
             New Request
           </h2>
           <APIForm 
@@ -33,7 +33,7 @@ function App() {
         </section>
 
         <section className="glass-panel p-6">
-          <h2 className="text-lg font-semibold mb-5 text-slate-100 flex items-center gap-2">
+          <h2 className="text-lg font-semibold mb-5 text-slate-900 flex items-center gap-2">
             Response Display
           </h2>
           <ResponsePanel response={response} loading={loading} />
@@ -41,14 +41,14 @@ function App() {
       </div>
 
       <section className="glass-panel p-6 mt-6">
-        <h2 className="text-lg font-semibold mb-5 text-slate-100 flex items-center gap-2">
+        <h2 className="text-lg font-semibold mb-5 text-slate-900 flex items-center gap-2">
           Performance Trends
         </h2>
         <AnalyticsChart refreshTrigger={refreshHistory} />
       </section>
 
       <section className="glass-panel p-6 mt-6 mb-10">
-        <h2 className="text-lg font-semibold mb-5 text-slate-100 flex items-center gap-2">
+        <h2 className="text-lg font-semibold mb-5 text-slate-900 flex items-center gap-2">
           Request History
         </h2>
         <HistoryTable refreshTrigger={refreshHistory} />
