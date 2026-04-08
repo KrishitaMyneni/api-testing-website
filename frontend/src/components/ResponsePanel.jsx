@@ -1,72 +1,107 @@
-import { Clock, CheckCircle2, XCircle, TerminalSquare } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, TerminalSquare, Copy, ShieldAlert, Cpu } from 'lucide-react';
 import { cn } from '../utils';
 
 export default function ResponsePanel({ response, loading }) {
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-slate-600 h-full min-h-[350px] bg-slate-100/40 rounded-xl border border-slate-300/50">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-r-2 border-violet-500 mb-5 relative">
-          <div className="absolute inset-0 rounded-full blur-md bg-violet-500/30"></div>
+      <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm min-h-[400px] flex items-center justify-center">
+        <div className="flex flex-col items-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-r-2 border-slate-900 mb-4"></div>
+          <p className="text-sm font-medium text-slate-500">Processing request...</p>
         </div>
-        <p className="font-medium animate-pulse">Establishing connection...</p>
       </div>
     );
   }
 
-  if (!response) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-slate-500 bg-slate-100/20 rounded-xl border border-dashed border-slate-300 h-full min-h-[350px] transition-all hover:border-slate-500">
-        <TerminalSquare className="w-12 h-12 mb-4 text-slate-400" strokeWidth={1} />
-        <p className="font-medium text-slate-600">Awaiting your command infrastructure</p>
-      </div>
-    );
+  if (!response && !loading) {
+    return null;
   }
 
-  if (response.error) {
-     return (
-        <div className="bg-red-950/40 border-l-4 border-red-500 text-red-200 p-5 rounded-r-xl shadow-lg shadow-red-900/20">
-            <h3 className="font-bold mb-2 flex items-center gap-2 text-red-400">
-              <XCircle className="w-5 h-5"/>
-              Proxy Failure Details
-            </h3>
-            <p className="font-mono text-sm opacity-80">{response.message}</p>
-        </div>
-     );
-  }
-
-  const { statusCode, responseTime, responseData } = response;
+  const isError = response?.error;
+  const statusCode = response?.statusCode || (isError ? 500 : 200);
+  const responseTime = response?.responseTime || 0;
+  const responseData = response?.responseData || (isError ? { error: response.message } : {});
+  
   const isSuccess = statusCode >= 200 && statusCode < 300;
-  const isSlow = responseTime > 1000;
+  const size = JSON.stringify(responseData).length;
 
   return (
-    <div className="space-y-5 h-full flex flex-col min-h-[350px]">
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className={cn(
-          "px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm",
-          isSuccess ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-red-500/10 text-red-400 border border-red-500/20"
-        )}>
-          {isSuccess ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
-          Status: {statusCode}
+    <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+      <div className="flex items-center justify-between mb-8 border-b border-slate-100 pb-6">
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Response details</h2>
+        <button className="text-xs font-mono font-semibold px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 text-slate-600 bg-white">
+          <Copy className="w-3.5 h-3.5" />
+          Copy response
+        </button>
+      </div>
+
+      {/* Badges */}
+      <div className="flex gap-3 mb-8">
+        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-md text-xs font-mono text-slate-700">
+          <div className={cn("w-2 h-2 rounded-full", isSuccess ? "bg-emerald-500" : "bg-red-500")}></div>
+          {statusCode} {isSuccess ? 'OK' : 'Error'}
         </div>
-        
-        <div className={cn(
-          "px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm transition-colors",
-          isSlow ? "bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse" : "bg-violet-500/10 text-violet-400 border border-violet-500/20"
-        )}>
-          <Clock className="w-4 h-4" />
-          {responseTime}ms
-          {isSlow && <span className="ml-1.5 uppercase text-[10px] tracking-wider px-1.5 py-0.5 bg-amber-500/20 rounded">Slow Network</span>}
+        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-md text-xs font-mono text-slate-700">
+          {responseTime} ms
+        </div>
+        <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-md text-xs font-mono text-slate-700">
+          {size} B
+        </div>
+        {!isSuccess && (
+          <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-md text-xs font-medium text-amber-700">
+            <ShieldAlert className="w-3 h-3" /> Needs a check
+          </div>
+        )}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 mb-8 border-b border-slate-100 pb-px">
+        {['Response', 'Issues', 'Diff', 'Timing', 'Diagnosis'].map((tab, i) => (
+          <button key={tab} className={cn(
+            "px-4 py-2 text-sm font-medium border-b-2 transition-colors",
+            i === 0 ? "border-slate-900 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-700"
+          )}>
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Col: Summary */}
+        <div className="space-y-6">
+          <h3 className="font-semibold text-sm text-slate-900">Response summary</h3>
+          <div className="space-y-4 text-sm">
+            <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-100">
+              <span className="text-slate-500">Status</span>
+              <span className="font-mono">{statusCode}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-100">
+              <span className="text-slate-500">Content Type</span>
+              <span className="font-mono">application/json</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-100">
+              <span className="text-slate-500">Server</span>
+              <span className="font-mono">Vercel</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Col: Code Viewer */}
+        <div className="lg:col-span-2">
+          <div className="bg-[#020617] border border-slate-800 rounded-2xl overflow-hidden h-[400px] flex flex-col">
+            <div className="bg-[#0f172a] px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs font-mono text-slate-400">
+              <span>Payload</span>
+              <span>JSON</span>
+            </div>
+            <div className="flex-1 p-4 overflow-auto custom-scrollbar">
+              <pre className="text-sm font-mono text-slate-300 whitespace-pre-wrap break-all leading-relaxed">
+                {JSON.stringify(responseData, null, 2)}
+              </pre>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden flex flex-col mt-3 relative group">
-        <div className="absolute inset-0 bg-black blur-sm -z-10 rounded-xl transition-opacity group-hover:opacity-80"></div>
-        <div className="bg-slate-950 border border-slate-800 rounded-xl shadow-inner flex-1 overflow-auto p-5 custom-scrollbar">
-          <pre className="text-sm font-mono text-emerald-400/90 whitespace-pre-wrap break-all">
-            {responseData ? JSON.stringify(responseData, null, 2) : '// Null Object Reference'}
-          </pre>
-        </div>
-      </div>
     </div>
   );
 }

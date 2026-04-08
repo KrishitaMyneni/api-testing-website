@@ -27,75 +27,61 @@ export default function HistoryTable({ refreshTrigger }) {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-48 bg-slate-100/30 rounded-xl border border-slate-200">
-        <Loader2 className="animate-spin h-8 w-8 text-violet-500 drop-shadow-lg shadow-violet-500" />
+      <div className="flex justify-center items-center h-48 bg-slate-50/50 rounded-xl border border-slate-100">
+        <Loader2 className="animate-spin h-6 w-6 text-slate-400" />
       </div>
     );
   }
 
   if (logs.length === 0) {
     return (
-      <div className="text-center py-16 text-slate-500 bg-slate-100/30 rounded-xl border border-dashed border-slate-300">
-        <div className="inline-block p-4 rounded-full bg-slate-200/80 mb-4">
-          <Clock className="w-8 h-8 text-slate-600" />
-        </div>
-        <p className="font-medium text-lg">No execution logs detected</p>
-        <p className="text-sm mt-1">Submit your first payload to begin tracking history.</p>
+      <div className="text-center py-12 text-slate-500">
+        <p className="font-medium">No activity yet</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto shadow-2xl ring-1 ring-slate-300/50 rounded-xl bg-slate-100/80 backdrop-blur-md">
-      <table className="min-w-full divide-y divide-slate-300/80">
-        <thead className="bg-slate-200/90">
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead className="bg-slate-50/50 text-slate-500 border-y border-slate-200 font-medium">
           <tr>
-            <th scope="col" className="py-4 pl-4 pr-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600 sm:pl-6">Method</th>
-            <th scope="col" className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Target URI</th>
-            <th scope="col" className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Status</th>
-            <th scope="col" className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Latency</th>
-            <th scope="col" className="px-3 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Timestamp</th>
+            <th className="px-5 py-3 font-medium">Method</th>
+            <th className="px-5 py-3 font-medium">Endpoint</th>
+            <th className="px-5 py-3 font-medium">Status</th>
+            <th className="px-5 py-3 font-medium">Latency</th>
+            <th className="px-5 py-3 font-medium">Timestamp</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200/80">
+        <tbody className="divide-y divide-slate-100 text-slate-600">
           {logs.map((log) => {
             const isSuccess = log.statusCode >= 200 && log.statusCode < 300;
-            const isSlow = log.responseTime > 1000;
-
             return (
-              <tr key={log._id} className="hover:bg-violet-900/20 transition-colors duration-150 group">
-                <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
+              <tr key={log._id} className="hover:bg-slate-50/50 transition-colors">
+                <td className="px-5 py-3">
                   <span className={cn(
-                    "px-2.5 py-1 inline-flex text-xs font-bold rounded-md shadow-sm",
-                    log.method === 'GET' ? "bg-emerald-500/20 text-emerald-400" :
-                    log.method === 'POST' ? "bg-violet-500/20 text-violet-400" :
-                    log.method === 'PUT' ? "bg-amber-500/20 text-amber-400" :
-                    log.method === 'DELETE' ? "bg-red-500/20 text-red-400" :
-                    "bg-slate-300/50 text-slate-700"
+                    "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide",
+                    log.method === 'GET' ? "bg-sky-100 text-sky-700" :
+                    log.method === 'POST' ? "bg-emerald-100 text-emerald-700" :
+                    log.method === 'PUT' ? "bg-amber-100 text-amber-700" :
+                    log.method === 'DELETE' ? "bg-red-100 text-red-700" :
+                    "bg-slate-100 text-slate-700"
                   )}>
                     {log.method}
                   </span>
                 </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-700 font-mono group-hover:text-slate-900 transition-colors">
-                  {log.url}
-                </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm font-semibold">
-                  <span className={cn("inline-flex items-center gap-1.5", isSuccess ? "text-emerald-400" : "text-red-400")}>
-                    {isSuccess ? <CheckCircle2 className="w-4 h-4"/> : <AlertCircle className="w-4 h-4"/>}
+                <td className="px-5 py-3 font-mono text-xs">{log.url}</td>
+                <td className="px-5 py-3">
+                  <div className="flex items-center gap-1.5 font-mono text-xs">
+                    <div className={cn("w-1.5 h-1.5 rounded-full", isSuccess ? "bg-emerald-500" : "bg-red-500")} />
                     {log.statusCode}
-                  </span>
+                  </div>
                 </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm">
-                  <span className={cn(
-                    "inline-flex items-center gap-1.5 font-mono px-2 py-1 rounded-md",
-                    isSlow ? "bg-amber-500/10 text-amber-500 border border-amber-500/20" : "text-slate-600 group-hover:text-violet-300"
-                  )}>
-                    <Clock className="w-3.5 h-3.5" />
-                    {log.responseTime}ms
-                  </span>
+                <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                  {log.responseTime} <span className="text-slate-400">ms</span>
                 </td>
-                <td className="whitespace-nowrap px-3 py-4 text-sm text-slate-500/80 font-medium tracking-wide">
-                  {log.createdAt ? format(new Date(log.createdAt), 'MMM d, yyyy · HH:mm:ss') : "N/A"}
+                <td className="px-5 py-3 text-xs text-slate-400">
+                  {log.createdAt ? format(new Date(log.createdAt), 'MMM d, HH:mm:ss') : "N/A"}
                 </td>
               </tr>
             );

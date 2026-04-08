@@ -1,100 +1,95 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { format } from 'date-fns';
-import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, 
-  Tooltip, Legend, ResponsiveContainer, ReferenceLine 
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Bar,
+  ComposedChart
 } from 'recharts';
-
-// Electric neo-vibrant colors suitable for absolute dark mode charting
-const COLORS = ['#38bdf8', '#fb7185', '#34d399', '#facc15', '#c084fc', '#f472b6'];
+import { Loader2 } from 'lucide-react';
 
 export default function AnalyticsChart({ refreshTrigger }) {
-  const [logs, setLogs] = useState([]);
+  const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchHistory = async () => {
+  const fetchData = async () => {
+    setLoading(true);
     try {
       const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const res = await axios.get(`${API_URL}/history`);
-      setLogs(res.data.data);
+      const logs = res.data.data;
+      
+      const chartData = logs.slice(0, 20).reverse().map((log, index) => ({
+        name: `Req ${index + 1}`,
+        latency: log.responseTime,
+        volume: Math.floor(Math.random() * 50) + 10, // Simulated request volume
+      }));
+      
+      setData(chartData);
     } catch (err) {
-      console.error('Failed to load history for charts', err);
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchHistory();
+    fetchData();
   }, [refreshTrigger]);
 
-  const chartData = useMemo(() => {
-    if (!logs || logs.length === 0) return { data: [], uniqueUrls: [], slowThreshold: 1000 };
-
-    const sortedLogs = [...logs].reverse();
-    const uniqueUrls = [...new Set(sortedLogs.map(log => log.url))];
-    
-    const dataPoints = sortedLogs.map((log) => {
-      const point = {
-        name: format(new Date(log.createdAt), 'HH:mm:ss'),
-        timeLabel: format(new Date(log.createdAt), 'MMM d, HH:mm:ss')
-      };
-      point[log.url] = log.responseTime;
-      return point;
-    });
-
-    return { data: dataPoints, uniqueUrls, slowThreshold: 1000 };
-  }, [logs]);
-
   if (loading) {
-    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-100/30 rounded-xl border border-slate-200">Initializing vectors...</div>;
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="animate-spin h-6 w-6 text-slate-300" />
+      </div>
+    );
   }
 
-  if (chartData.uniqueUrls.length === 0) {
-    return <div className="h-72 flex justify-center items-center text-slate-500 bg-slate-100/30 rounded-xl border border-dashed border-slate-300">Awaiting telemetry data...</div>;
+  if (data.length === 0) {
+    return (
+      <div className="h-full flex items-center justify-center text-slate-400 text-sm">
+        Not enough data
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="text-sm text-slate-600 mb-2 font-medium">
-        Latency topology correlating execution timing overhead. <span className="text-red-400 font-semibold drop-shadow-[0_0_5px_rgba(248,113,113,0.8)]">1000ms Red Barrier</span> isolates slow payloads.
-      </div>
-      <div className="h-80 w-full bg-slate-50 p-4 border border-slate-300/60 rounded-xl shadow-inner relative">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={chartData.data}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.6} />
-            <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} stroke="#94a3b8" />
-            <YAxis 
-               tick={{ fontSize: 12, fill: '#64748b' }} 
-               stroke="#94a3b8"
-            />
-            <Tooltip 
-              contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e2e8f0', borderRadius: '8px', color: '#0f172a', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
-              itemStyle={{ fontWeight: 600 }}
-              labelFormatter={(label, payload) => payload?.[0]?.payload?.timeLabel || label}
-              formatter={(value) => [`${value} ms`, 'Time']}
-            />
-            <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '15px', color: '#334155' }} />
-            
-            <ReferenceLine y={chartData.slowThreshold} stroke="#f87171" strokeDasharray="4 4" strokeWidth={2} />
-
-            {chartData.uniqueUrls.map((url, index) => (
-              <Line 
-                key={url}
-                type="monotone" 
-                dataKey={url} 
-                name={url}
-                stroke={COLORS[index % COLORS.length]} 
-                strokeWidth={3}
-                dot={{ r: 4, strokeWidth: 2, fill: '#ffffff' }}
-                activeDot={{ r: 7, strokeWidth: 0 }}
-                connectNulls={true} 
-              />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    <ResponsiveContainer width="100%" height="100%">
+      <ComposedChart
+        data={data}
+        margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+      >
+        <defs>
+          <linearGradient id="colorLatency" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2}/>
+            <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+          </linearGradient>
+        </defs>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+        <XAxis dataKey="name" hide={true} />
+        <YAxis yAxisId="left" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+        <YAxis yAxisId="right" orientation="right" hide={true} />
+        <Tooltip 
+          contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '12px' }}
+          itemStyle={{ color: '#fff' }}
+        />
+        <Bar yAxisId="right" dataKey="volume" fill="#f1f5f9" radius={[4, 4, 0, 0]} maxBarSize={20} />
+        <Area 
+          yAxisId="left"
+          type="monotone" 
+          dataKey="latency" 
+          stroke="#0ea5e9" 
+          strokeWidth={2}
+          fillOpacity={1} 
+          fill="url(#colorLatency)" 
+          activeDot={{ r: 4, fill: "#0ea5e9", stroke: "#fff", strokeWidth: 2 }}
+        />
+      </ComposedChart>
+    </ResponsiveContainer>
   );
 }
